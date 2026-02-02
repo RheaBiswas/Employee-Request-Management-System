@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Admin Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+<main class="container">
+<header class="dashboard-header">
+    <div>
+        <h1>Admin Dashboard</h1>
+        <p>Request management & analytics</p>
+    </div>
+    <a href="/logout" class="logout-btn">Logout</a>
+</header>
+<!-- 📊 ANALYTICS -->
+<section class="card analytics">
+    <h2>Analytics</h2>
+    <div class="stats">
+        <div class="stat">Total: <strong>{{ stats.total }}</strong></div>
+        <div class="stat open">Open: {{ stats.open_count }}</div>
+        <div class="stat closed">Closed: {{ stats.closed_count }}</div>
+    </div>
+</section>
+<section class="card">
+<h2>All Requests</h2>
+<table class="admin-table">
+<thead>
+<tr>
+<th>ID</th>
+<th>Title</th>
+<th>Employee</th>
+<th>Status</th>
+<th>Visibility</th>
+<th>Attachment</th>
+<th>Actions</th>
+</tr>
+</thead>
+<tbody>
+{% for r in requests %}
+<tr>
+<td>{{ r.id }}</td>
+<td>{{ r.title }}</td>
+<td>{{ r.first_name }} {{ r.last_name }}</td>
+<td>
+<span class="badge badge-{{ r.status }}">
+    {{ r.status|capitalize }}
+</span>
+</td>
+<td>
+<span class="badge badge-{{ r.visibility }}">
+    {{ r.visibility|capitalize }}
+</span>
+</td>
+<!-- ✅ FILE PREVIEW -->
+<td>
+{% if r.file_path %}
+    {% if r.file_path.endswith('.pdf') %}
+        <a href="{{ url_for('static', filename=r.file_path) }}" target="_blank">
+            📄 View PDF
+        </a>
+    {% elif r.file_path.endswith('.jpg') or r.file_path.endswith('.jpeg') or r.file_path.endswith('.png') %}
+        <a href="{{ url_for('static', filename=r.file_path) }}" target="_blank">
+            <img src="{{ url_for('static', filename=r.file_path) }}" width="80">
+        </a>
+    {% else %}
+        <a href="{{ url_for('static', filename=r.file_path) }}" target="_blank">
+            📎 Download File
+        </a>
+    {% endif %}
+{% else %}
+    —
+{% endif %}
+</td>
+<td class="actions">
+    {% if r.status == "open" %}
+    <form method="POST" action="/resolve_request/{{ r.id }}">
+        <button class="btn-resolve">Resolve</button>
+    </form>
+    {% endif %}
+    <form method="POST" action="/delete_request/{{ r.id }}">
+        <button class="btn-delete">Delete</button>
+    </form>
+</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</section>
+</main>
+</body>
+</html>

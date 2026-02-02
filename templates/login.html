@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Employee Login</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+
+<main class="container">
+    <h1>Employee Login</h1>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="flash flash-{{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <!-- Login Form -->
+    <form method="POST" action="/logic_validation">
+
+        <input
+            type="text"
+            name="employee_id"
+            placeholder="Employee ID"
+            required
+            autofocus
+        >
+
+        <div class="password-container">
+            <input
+                type="password"
+                name="password"
+                placeholder="Password"
+                required
+                id="password"
+            >
+            <span class="toggle-password" onclick="togglePassword()">👁</span>
+        </div>
+
+        <button type="submit">Login</button>
+    </form>
+
+    <p class="signup-link">
+        Don’t have an account?<br>
+        <a href="/signUp">Create account</a>
+    </p>
+</main>
+
+<script>
+function togglePassword() {
+    const pwd = document.getElementById("password");
+    pwd.type = pwd.type === "password" ? "text" : "password";
+}
+</script>
+
+</body>
+</html>
+

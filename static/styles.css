@@ -1,0 +1,368 @@
+/* =========================
+   Global Reset
+========================= */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+/* =========================
+   Body & Page Layout
+========================= */
+body {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    background: #f4f6f9;
+    padding: 20px;
+}
+/* =========================
+   Main Container
+========================= */
+main {
+    background: #ffffff;
+    width: 100%;          /* full width */
+    max-width: 1200px;    /* for dashboard/admin */
+    padding: 40px 35px;
+    border-radius: 16px;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.12);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+    transition: background 0.3s ease, color 0.3s ease;
+}
+/* =========================
+   Titles
+========================= */
+main h1 {
+    margin-bottom: 10px;
+    color: #0f172a;
+}
+main h2 {
+    margin-bottom: 20px;
+    color: #475569;
+    font-weight: 500;
+}
+/* =========================
+   Login Logo
+========================= */
+.login-logo {
+    max-width: 140px;
+    width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto 22px auto;
+    object-fit: contain;
+}
+/* =========================
+   Forms
+========================= */
+main form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+main form input,
+main form select,
+textarea {
+    width: 100%;
+    padding: 14px 16px;
+    font-size: 16px;
+    border: 1px solid #d0d5dd;
+    border-radius: 10px;
+    outline: none;
+    transition: all 0.25s ease;
+}
+main form input:focus,
+main form select:focus,
+textarea:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15);
+}
+/* =========================
+   Buttons
+========================= */
+main form button {
+    padding: 14px;
+    font-size: 16px;
+    font-weight: 600;
+    border: none;
+    border-radius: 10px;
+    background: #2563eb;
+    color: #ffffff;
+    cursor: pointer;
+    transition: background 0.3s ease, transform 0.15s ease;
+}
+main form button:hover {
+    background: #1e40af;
+    transform: translateY(-1px);
+}
+
+main form button:active {
+    transform: translateY(0);
+}
+/* =========================
+   Flash Messages
+========================= */
+.flash {
+    list-style: none;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    text-align: center;
+    font-weight: 600;
+    transition: all 0.5s ease, opacity 0.5s ease;
+}
+.flash-success {
+    background: #dcfce7;
+    color: #166534;
+}
+.flash-error {
+    background: #fee2e2;
+    color: #991b1b;
+}
+.flash.fade-out {
+    opacity: 0;
+    transition: opacity 1s ease;
+}
+/* =========================
+   Logout Button
+========================= */
+.logout-btn {
+    display: block;
+    margin-top: 25px;
+    padding: 14px;
+    background: #ef4444;
+    color: white;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: background 0.3s ease;
+}
+.logout-btn:hover {
+    background: #dc2626;
+}
+/* =========================
+   Footer Links
+========================= */
+main p {
+    margin-top: 26px;
+    font-size: 14px;
+    color: #475569;
+}
+main p a {
+    color: #2563eb;
+    text-decoration: none;
+    font-weight: 600;
+}
+main p a:hover {
+    text-decoration: underline;
+}
+/* =========================
+   User Profile Image
+========================= */
+.showUser {
+    width: 160px;
+    height: 160px;
+    margin: 20px auto;
+    border-radius: 50%;
+    background-color: #e5e7eb;
+    background-image: url("/static/userLogo.png");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+}
+/* =========================
+   Dashboard Header
+========================= */
+.dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    text-align: left;
+    flex-wrap: wrap;
+}
+/* =========================
+   Card Sections
+========================= */
+.card {
+    background: #ffffff;
+    padding: 25px;
+    border-radius: 14px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+    margin-bottom: 25px;
+    text-align: left;
+    width: 100%;
+}
+/* =========================
+   Textarea & Select
+========================= */
+textarea,
+select {
+    width: 100%;
+    padding: 14px 16px;
+    font-size: 15px;
+    border: 1px solid #d0d5dd;
+    border-radius: 10px;
+    outline: none;
+    transition: 0.25s ease;
+}
+/* =========================
+   Request List
+========================= */
+.request-list {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+.request-item {
+    padding: 18px;
+    border-radius: 12px;
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+}
+.request-item h3 {
+    margin-bottom: 6px;
+    color: #0f172a;
+}
+.meta {
+    font-size: 13px;
+    color: #64748b;
+    margin-bottom: 10px;
+}
+/* =========================
+   Status / Visibility Badges
+========================= */
+.badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-top: 5px;
+}
+.badge-all {
+    background: #e0f2fe;
+    color: #0369a1;
+}
+.badge-group {
+    background: #fef3c7;
+    color: #92400e;
+}
+.badge-admin {
+    background: #fee2e2;
+    color: #991b1b;
+}
+.badge-open {
+    background: #d1fae5;
+    color: #065f46;
+}
+.badge-closed {
+    background: #fee2e2;
+    color: #991b1b;
+}
+/* =========================
+   Comments Section
+========================= */
+.comments {
+    margin-top: 15px;
+    padding-top: 12px;
+    border-top: 1px solid #e5e7eb;
+}
+.comment {
+    font-size: 14px;
+    margin-bottom: 6px;
+    color: #334155;
+}
+.comments form {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+}
+.comments input {
+    flex: 1;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid #d0d5dd;
+}
+.comments button {
+    padding: 10px 14px;
+    background: #2563eb;
+    color: white;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+}
+.comments button:hover {
+    background: #1e40af;
+}
+/* =========================
+   Admin Table
+========================= */
+.admin-table-wrapper {
+    overflow-x: auto;
+}
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+.admin-table th,
+.admin-table td {
+    padding: 12px 10px;
+    border-bottom: 1px solid #e5e7eb;
+    text-align: left;
+}
+.admin-table th {
+    background: #f1f5f9;
+    font-weight: 700;
+    color: #0f172a;
+}
+.admin-table tr:hover {
+    background: #f8fafc;
+}
+/* =========================
+   Empty State
+========================= */
+.empty {
+    text-align: center;
+    color: #64748b;
+    font-size: 14px;
+}
+/* =========================
+   Mobile Responsiveness
+========================= */
+@media (max-width: 1200px) {
+    main {
+        padding: 30px 20px;
+    }
+}
+@media (max-width: 800px) {
+    main {
+        padding: 20px 15px;
+    }
+    .dashboard-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+    }
+    .request-item, .card {
+        padding: 15px;
+    }
+    .admin-table th,
+    .admin-table td {
+        padding: 10px 8px;
+        font-size: 13px;
+    }
+    main h1 {
+        font-size: 24px;
+    }
+    main h2 {
+        font-size: 18px;
+    }
+}
