@@ -273,6 +273,11 @@ def logout():
 @app.route("/static/uploads/<path:filename>")
 def serve_uploads(filename):
     return send_from_directory(UPLOAD_FOLDER, filename)
+# FAVICON ROUTE
+@app.route("/favicon.ico")
+@app.route("/favicon.png")
+def favicon():
+    return send_from_directory(os.path.join(app.root_path, "static"), "loginLogo.png", mimetype="image/png")
 # RUN APP
 if __name__ == "__main__":
     app.run(debug=True)
