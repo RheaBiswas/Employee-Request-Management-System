@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, redirect, session, flash
+from flask import Flask, render_template, request, redirect, session, flash, g
 import sqlite3
 from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
@@ -12,20 +12,31 @@ ALLOWED_EXTENSIONS = {"pdf", "png", "jpg", "jpeg", "docx"}
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 # DATABASE CONNECTION
 def get_db():
-    conn = sqlite3.connect(DATABASE)
-    conn.row_factory = sqlite3.Row
-    conn.execute("PRAGMA foreign_keys = ON")
-    return conn
+    db = getattr(g, '_database', None)
+    if db is None:
+        db = g._database = sqlite3.connect(DATABASE)
+        db.row_factory = sqlite3.Row
+        db.execute("PRAGMA foreign_keys = ON")
+    return db
+
+@app.teardown_appcontext
+def close_connection(exception):
+    db = getattr(g, '_database', None)
+    if db is not None:
+        db.close()
+
 def allowed_file(filename):
     return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
 # LOGIN
 @app.route("/")
 def login():
+    if "user_id" in session:
+        return redirect("/admin" if session.get("role") == "admin" else "/dashboard")
     return render_template("login.html")
 @app.route("/logic_validation", methods=["POST"])
 def logic_validation():
-    employee_id = request.form["employee_id"]
-    password = request.form["password"]
+    employee_id = request.form.get("employee_id", "").strip()
+    password = request.form.get("password", "")
     db = get_db()
     user = db.execute(
         "SELECT * FROM users WHERE employee_id = ?",
@@ -41,10 +52,23 @@ def logic_validation():
 # SIGNUP
 @app.route("/signUp")
 def signup():
+    if "user_id" in session:
+        return redirect("/admin" if session.get("role") == "admin" else "/dashboard")
     return render_template("signup.html")
 @app.route("/add_user", methods=["POST"])
 def add_user():
-    if request.form["password"] != request.form["confirm_password"]:
+    employee_id = request.form.get("employee_id", "").strip()
+    first_name = request.form.get("first_name", "").strip()
+    last_name = request.form.get("last_name", "").strip()
+    group_name = request.form.get("group_name", "").strip()
+    password = request.form.get("password", "")
+    confirm_password = request.form.get("confirm_password", "")
+
+    if not employee_id or not first_name or not last_name or not group_name or not password:
+        flash("All fields are required", "error")
+        return redirect("/signUp")
+
+    if password != confirm_password:
         flash("Passwords do not match", "error")
         return redirect("/signUp")
     try:
@@ -54,11 +78,11 @@ def add_user():
             (employee_id, first_name, last_name, password, role, group_name)
             VALUES (?, ?, ?, ?, 'user', ?)
         """, (
-            request.form["employee_id"],
-            request.form["first_name"],
-            request.form["last_name"],
-            generate_password_hash(request.form["password"]),
-            request.form["group_name"]
+            employee_id,
+            first_name,
+            last_name,
+            generate_password_hash(password),
+            group_name
         ))
         db.commit()
         flash("Account created successfully", "success")
@@ -105,6 +129,15 @@ def dashboard():
 def create_request():
     if "user_id" not in session:
         return redirect("/")
+    
+    title = request.form.get("title", "").strip()
+    description = request.form.get("description", "").strip()
+    visibility = request.form.get("visibility", "").strip()
+    
+    if not title or not visibility:
+        flash("Title and visibility are required fields.", "error")
+        return redirect("/dashboard")
+
     file_path = None
     file = request.files.get("file")
     if file and file.filename:
@@ -123,10 +156,10 @@ def create_request():
         VALUES (?, ?, ?, ?, ?)
     """, (
         session["user_id"],
-        request.form["title"],
-        request.form.get("description"),
+        title,
+        description,
         file_path,
-        request.form["visibility"]
+        visibility
     ))
     db.commit()
     flash("Request submitted successfully", "success")
@@ -135,14 +168,35 @@ def create_request():
 @app.route("/add_comment/<int:request_id>", methods=["POST"])
 def add_comment(request_id):
     if "user_id" not in session:
+        if request.headers.get("X-Requested-With") == "XMLHttpRequest":
+            return {"error": "Unauthorized"}, 401
         return redirect("/")
+        
+    comment_text = request.form.get("comment", "").strip()
+    if not comment_text:
+        if request.headers.get("X-Requested-With") == "XMLHttpRequest":
+            return {"error": "Comment content is required"}, 400
+        return redirect(request.referrer or "/dashboard")
+
     db = get_db()
     db.execute("""
         INSERT INTO comments (request_id, user_id, comment)
         VALUES (?, ?, ?)
-    """, (request_id, session["user_id"], request.form["comment"]))
+    """, (request_id, session["user_id"], comment_text))
     db.commit()
-    return redirect(request.referrer)
+
+    if request.headers.get("X-Requested-With") == "XMLHttpRequest":
+        user = db.execute("SELECT first_name, last_name, role FROM users WHERE id = ?", (session["user_id"],)).fetchone()
+        return {
+            "success": True,
+            "first_name": user["first_name"],
+            "last_name": user["last_name"],
+            "role": user["role"],
+            "comment": comment_text,
+            "created_at": "Just now"
+        }
+
+    return redirect(request.referrer or "/dashboard")
 # ADMIN DASHBOARD
 @app.route("/admin")
 def admin():
@@ -158,14 +212,21 @@ def admin():
     stats = db.execute("""
         SELECT
             COUNT(*) AS total,
-            SUM(status = 'open') AS open_count,
-            SUM(status = 'closed') AS closed_count
+            COALESCE(SUM(status = 'open'), 0) AS open_count,
+            COALESCE(SUM(status = 'closed'), 0) AS closed_count
         FROM requests
     """).fetchone()
+    comments = db.execute("""
+        SELECT c.*, u.first_name, u.last_name, u.role
+        FROM comments c
+        JOIN users u ON c.user_id = u.id
+        ORDER BY c.created_at ASC
+    """).fetchall()
     return render_template(
         "admin.html",
         requests=requests_data,
-        stats=stats
+        stats=stats,
+        comments=comments
     )
 # RESOLVE REQUEST (ADMIN)
 @app.route("/resolve_request/<int:request_id>", methods=["POST"])

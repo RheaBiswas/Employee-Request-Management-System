@@ -84,15 +84,15 @@ VALUES (?, ?, ?, ?, ?, ?)
 # COMMIT & VERIFY
 connection.commit()
 
-print("✅ USERS TABLE:")
+print("DB SETUP: USERS TABLE:")
 print(cursor.execute(
     "SELECT id, employee_id, role, group_name FROM users"
 ).fetchall())
 
-print("\n✅ REQUESTS TABLE STRUCTURE:")
+print("\nDB SETUP: REQUESTS TABLE STRUCTURE:")
 print(cursor.execute("PRAGMA table_info(requests)").fetchall())
 
-print("\n✅ COMMENTS TABLE STRUCTURE:")
+print("\nDB SETUP: COMMENTS TABLE STRUCTURE:")
 print(cursor.execute("PRAGMA table_info(comments)").fetchall())
 
 connection.close()

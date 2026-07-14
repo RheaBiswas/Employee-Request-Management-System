@@ -2,66 +2,164 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Employee Login</title>
+    <title>Employee Portal - Login</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <!-- CSS -->
     <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <script>
+        // Apply theme early to prevent flash of white
+        const currentTheme = localStorage.getItem('theme') || 'light';
+        if (currentTheme === 'dark') {
+            document.documentElement.classList.add('dark-theme');
+        }
+    </script>
 </head>
-<body>
+<body class="auth-body">
 
-<main class="container">
-    <h1>Employee Login</h1>
+    <!-- Floating Theme Toggle -->
+    <div style="position: absolute; top: 20px; right: 20px; z-index: 10;">
+        <button class="theme-toggle-btn" onclick="toggleTheme()" aria-label="Toggle dark/light theme">
+            <svg class="sun-icon" style="display: none; width: 20px; height: 20px;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="5"></circle>
+                <line x1="12" y1="1" x2="12" y2="3"></line>
+                <line x1="12" y1="21" x2="12" y2="23"></line>
+                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                <line x1="1" y1="12" x2="3" y2="12"></line>
+                <line x1="21" y1="12" x2="23" y2="12"></line>
+                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </svg>
+            <svg class="moon-icon" style="display: none; width: 20px; height: 20px;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+        </button>
+    </div>
 
-    <!-- Flash Messages -->
-    {% with messages = get_flashed_messages(with_categories=true) %}
-        {% if messages %}
-            {% for category, message in messages %}
-                <div class="flash flash-{{ category }}">
-                    {{ message }}
-                </div>
-            {% endfor %}
-        {% endif %}
-    {% endwith %}
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toastContainer">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="toast toast-{{ category }}">
+                        {% if category == 'success' %}
+                            <svg style="width: 20px; height: 20px;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                        {% else %}
+                            <svg style="width: 20px; height: 20px;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                            </svg>
+                        {% endif %}
+                        <span>{{ message }}</span>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
 
-    <!-- Login Form -->
-    <form method="POST" action="/logic_validation">
-
-        <input
-            type="text"
-            name="employee_id"
-            placeholder="Employee ID"
-            required
-            autofocus
-        >
-
-        <div class="password-container">
-            <input
-                type="password"
-                name="password"
-                placeholder="Password"
-                required
-                id="password"
-            >
-            <span class="toggle-password" onclick="togglePassword()">👁</span>
+    <!-- Login Container -->
+    <main class="auth-container">
+        <div class="auth-header">
+            <img src="{{ url_for('static', filename='loginLogo.png') }}" alt="Portal Logo" class="auth-logo">
+            <h1 class="auth-title">Employee Portal</h1>
+            <p class="auth-subtitle">Sign in to manage your workplace requests</p>
         </div>
 
-        <button type="submit">Login</button>
-    </form>
+        <!-- Login Form -->
+        <form class="auth-form" method="POST" action="/logic_validation">
+            <!-- Employee ID -->
+            <div class="form-group">
+                <label for="employee_id">Employee ID</label>
+                <div class="input-icon-container">
+                    <svg class="input-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                    </svg>
+                    <input
+                        type="text"
+                        name="employee_id"
+                        id="employee_id"
+                        class="form-control"
+                        placeholder="e.g. EMP001"
+                        required
+                        autofocus
+                    >
+                </div>
+            </div>
 
-    <p class="signup-link">
-        Don’t have an account?<br>
-        <a href="/signUp">Create account</a>
-    </p>
-</main>
+            <!-- Password -->
+            <div class="form-group">
+                <label for="password">Password</label>
+                <div class="input-icon-container">
+                    <svg class="input-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                    </svg>
+                    <div class="password-container">
+                        <input
+                            type="password"
+                            name="password"
+                            id="password"
+                            class="form-control"
+                            placeholder="••••••••"
+                            required
+                        >
+                        <span class="toggle-password" onclick="togglePassword()" id="eyeIcon">👁️</span>
+                    </div>
+                </div>
+            </div>
 
-<script>
-function togglePassword() {
-    const pwd = document.getElementById("password");
-    pwd.type = pwd.type === "password" ? "text" : "password";
-}
-</script>
+            <!-- Submit Button -->
+            <button type="submit" class="btn-submit">
+                <span>Sign In</span>
+                <svg style="width: 18px; height: 18px;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"></path>
+                </svg>
+            </button>
+        </form>
 
+        <div class="auth-footer">
+            <p>Don't have an account? <a href="/signUp">Create Account</a></p>
+        </div>
+    </main>
+
+    <!-- JS -->
+    <script>
+        function togglePassword() {
+            const pwdInput = document.getElementById("password");
+            const eye = document.getElementById("eyeIcon");
+            if (pwdInput.type === "password") {
+                pwdInput.type = "text";
+                eye.textContent = "🙈";
+            } else {
+                pwdInput.type = "password";
+                eye.textContent = "👁️";
+            }
+        }
+
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.toggle('dark-theme');
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+            updateThemeIcons();
+        }
+
+        function updateThemeIcons() {
+            const isDark = document.documentElement.classList.contains('dark-theme');
+            document.querySelector('.sun-icon').style.display = isDark ? 'block' : 'none';
+            document.querySelector('.moon-icon').style.display = isDark ? 'none' : 'block';
+        }
+
+        // Initialize icons
+        updateThemeIcons();
+
+        // Toast auto-fade out
+        setTimeout(() => {
+            const container = document.getElementById('toastContainer');
+            if (container) {
+                container.style.transition = 'opacity 1s ease';
+                container.style.opacity = '0';
+                setTimeout(() => container.remove(), 1000);
+            }
+        }, 4000);
+    </script>
 </body>
 </html>
-

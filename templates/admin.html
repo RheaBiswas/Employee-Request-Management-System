@@ -1,94 +1,647 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<title>Admin Dashboard</title>
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <meta charset="UTF-8">
+    <title>Admin Portal - Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Apply theme early
+        const currentTheme = localStorage.getItem('theme') || 'light';
+        if (currentTheme === 'dark') {
+            document.documentElement.classList.add('dark-theme');
+        }
+    </script>
 </head>
 <body>
-<main class="container">
-<header class="dashboard-header">
-    <div>
-        <h1>Admin Dashboard</h1>
-        <p>Request management & analytics</p>
+
+    <div class="dashboard-container">
+        
+        <!-- Mobile Sticky Header -->
+        <header class="mobile-header">
+            <button class="menu-toggle" onclick="toggleSidebar()" aria-label="Toggle Navigation Menu">
+                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path>
+                </svg>
+            </button>
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <img src="{{ url_for('static', filename='loginLogo.png') }}" style="max-height: 28px; width: auto;" alt="Logo">
+                <h1 style="font-size: 18px; font-weight: 700;">Admin Panel</h1>
+            </div>
+            <button class="theme-toggle-btn" onclick="toggleTheme()" aria-label="Toggle Theme">
+                <svg class="sun-icon" style="display: none; width: 18px; height: 18px;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="5"></circle>
+                    <line x1="12" y1="1" x2="12" y2="3"></line>
+                    <line x1="12" y1="21" x2="12" y2="23"></line>
+                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                    <line x1="1" y1="12" x2="3" y2="12"></line>
+                    <line x1="21" y1="12" x2="23" y2="12"></line>
+                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                </svg>
+                <svg class="moon-icon" style="display: none; width: 18px; height: 18px;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                </svg>
+            </button>
+        </header>
+
+        <!-- Sidebar Drawer (collapsible on mobile) -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <img src="{{ url_for('static', filename='loginLogo.png') }}" class="sidebar-logo" alt="Portal Logo">
+                <h2>Admin Panel</h2>
+            </div>
+            
+            <div class="sidebar-profile">
+                <div class="profile-avatar"></div>
+                <div class="profile-info">
+                    <span class="profile-name">Administrator</span>
+                    <span class="profile-role">Management Console</span>
+                </div>
+            </div>
+
+            <ul class="sidebar-menu">
+                <li class="menu-item active">
+                    <a href="javascript:void(0)">
+                        <svg style="width: 20px; height: 20px;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                        </svg>
+                        <span>Overview & Analytics</span>
+                    </a>
+                </li>
+            </ul>
+
+            <div class="sidebar-footer">
+                <button class="theme-toggle-btn" onclick="toggleTheme()" aria-label="Toggle Theme">
+                    <svg class="sun-icon" style="display: none; width: 18px; height: 18px;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                    <svg class="moon-icon" style="display: none; width: 18px; height: 18px;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                </button>
+                
+                <a href="/logout" class="btn-logout" aria-label="Sign Out">
+                    <svg style="width: 20px; height: 20px;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+                    </svg>
+                    <span>Logout</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Wrapper -->
+        <main class="main-wrapper animate-fade">
+            
+            <!-- Toast Notifications -->
+            <div class="toast-container" id="toastContainer">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="toast toast-{{ category }}">
+                                <span>{{ message }}</span>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+            </div>
+
+            <!-- Dashboard Title -->
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+                <div>
+                    <h1 style="font-size: 28px; font-weight: 800;">Analytics & Overview</h1>
+                    <p style="color: var(--text-muted); font-size: 14px;">Track employee request resolution status and volume</p>
+                </div>
+            </div>
+
+            <!-- Stats grid -->
+            <section class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon stat-icon-total">
+                        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path>
+                        </svg>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-value">{{ stats.total }}</span>
+                        <span class="stat-label">Total Requests</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon stat-icon-open">
+                        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 1121.21 7.89M9 11l3-3 3 3m-3-3v12"></path>
+                        </svg>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-value">{{ stats.open_count }}</span>
+                        <span class="stat-label">Open Requests</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon stat-icon-closed">
+                        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-value">{{ stats.closed_count }}</span>
+                        <span class="stat-label">Resolved Requests</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Admin Content Grid -->
+            <div class="admin-grid">
+                
+                <!-- Left Column: Table of requests -->
+                <div class="card" style="display: flex; flex-direction: column; gap: 20px;">
+                    <div class="card-header" style="margin-bottom: 0;">
+                        <h2 class="card-title">Manage Requests</h2>
+                        
+                        <div class="search-bar" style="max-width: 260px;">
+                            <svg class="search-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                            </svg>
+                            <input type="text" id="searchAdminRequests" placeholder="Filter requests...">
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Title</th>
+                                    <th>Employee</th>
+                                    <th>Dept</th>
+                                    <th>Status</th>
+                                    <th>Visibility</th>
+                                    <th style="text-align: right;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminTableBody">
+                                {% for r in requests %}
+                                    <tr data-request-id="{{ r.id }}">
+                                        <td data-label="ID">#{{ r.id }}</td>
+                                        <td data-label="Title" style="font-weight: 600;">{{ r.title }}</td>
+                                        <td data-label="Employee">{{ r.first_name }} {{ r.last_name }}</td>
+                                        <td data-label="Dept">{{ r.group_name }}</td>
+                                        <td data-label="Status">
+                                            <span class="badge badge-{{ r.status }}">{{ r.status }}</span>
+                                        </td>
+                                        <td data-label="Visibility">
+                                            <span class="badge badge-{{ r.visibility }}">{{ r.visibility }}</span>
+                                        </td>
+                                        <td data-label="Actions" style="text-align: right;">
+                                            <div class="action-buttons">
+                                                <button class="btn-action btn-action-view" onclick="openDetailsModal({{ r.id }})">
+                                                    <span>View</span>
+                                                </button>
+                                                {% if r.status == 'open' %}
+                                                    <form method="POST" action="/resolve_request/{{ r.id }}" style="display:inline;">
+                                                        <button type="submit" class="btn-action btn-action-resolve">
+                                                            <span>Resolve</span>
+                                                        </button>
+                                                    </form>
+                                                {% endif %}
+                                                <form method="POST" action="/delete_request/{{ r.id }}" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this request?')">
+                                                    <button type="submit" class="btn-action btn-action-delete">
+                                                        <span>Delete</span>
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% else %}
+                                    <tr>
+                                        <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 40px 0;">
+                                            No requests recorded in the database.
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Right Column: Charts & Metrics -->
+                <div class="card" style="display: flex; flex-direction: column; gap: 20px;">
+                    <div class="card-header">
+                        <h2 class="card-title">Department Volume</h2>
+                    </div>
+                    
+                    <div class="chart-container">
+                        <canvas id="deptChart"></canvas>
+                    </div>
+                </div>
+
+            </div>
+
+        </main>
     </div>
-    <a href="/logout" class="logout-btn">Logout</a>
-</header>
-<!-- 📊 ANALYTICS -->
-<section class="card analytics">
-    <h2>Analytics</h2>
-    <div class="stats">
-        <div class="stat">Total: <strong>{{ stats.total }}</strong></div>
-        <div class="stat open">Open: {{ stats.open_count }}</div>
-        <div class="stat closed">Closed: {{ stats.closed_count }}</div>
+
+    <!-- Inspector Modal -->
+    <div class="modal-backdrop" id="detailsModal">
+        <div class="modal-content animate-slide">
+            <div class="modal-header">
+                <h3 class="card-title" id="modalTitle">Request Details</h3>
+                <button class="btn-close-modal" onclick="closeDetailsModal()" aria-label="Close details modal">
+                    <svg style="width: 24px; height: 24px;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            
+            <div class="modal-body">
+                <!-- Meta information banner -->
+                <div style="background: var(--bg-tertiary); padding: 14px; border-radius: var(--border-radius-md); display: flex; flex-direction: column; gap: 6px;">
+                    <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+                        <span style="font-size: 13px; color: var(--text-muted);">
+                            Created by: <strong id="modalCreator" style="color: var(--text-primary);"></strong>
+                        </span>
+                        <span id="modalDate" style="font-size: 13px; color: var(--text-muted);"></span>
+                    </div>
+                    <div style="display: flex; gap: 8px; margin-top: 4px;">
+                        <span id="modalStatusBadge" class="badge"></span>
+                        <span id="modalVisibilityBadge" class="badge"></span>
+                    </div>
+                </div>
+
+                <!-- Description -->
+                <div class="form-group">
+                    <label>Description</label>
+                    <p id="modalDesc" style="font-size: 15px; color: var(--text-secondary); line-height: 1.6; white-space: pre-line; background: var(--bg-secondary); border: 1px solid var(--border-color); padding: 12px; border-radius: var(--border-radius-md); min-height: 80px;"></p>
+                </div>
+
+                <!-- Attachment View -->
+                <div class="form-group" id="modalAttachmentGroup">
+                    <label>File Attachment</label>
+                    <div id="modalAttachmentContent" style="margin-top: 6px;"></div>
+                </div>
+
+                <!-- Comments Thread -->
+                <div class="comments-section" style="margin-top: 10px;">
+                    <div class="comments-header">
+                        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+                        </svg>
+                        <span>Discussion Thread</span>
+                    </div>
+
+                    <div class="comments-list" id="modalCommentsList" style="max-height: 180px;">
+                        <!-- Populate dynamically -->
+                    </div>
+
+                    <!-- Post Reply Form -->
+                    <form class="comment-form" id="modalCommentForm" method="POST" action="">
+                        <div class="comment-input-wrapper">
+                            <input type="text" name="comment" id="modalCommentInput" class="form-control" placeholder="Write a response..." required>
+                        </div>
+                        <button type="submit" class="btn-post-comment" aria-label="Reply to comment">
+                            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
+                            </svg>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="modal-footer" id="modalFooterActions">
+                <!-- Populate dynamically based on status -->
+            </div>
+        </div>
     </div>
-</section>
-<section class="card">
-<h2>All Requests</h2>
-<table class="admin-table">
-<thead>
-<tr>
-<th>ID</th>
-<th>Title</th>
-<th>Employee</th>
-<th>Status</th>
-<th>Visibility</th>
-<th>Attachment</th>
-<th>Actions</th>
-</tr>
-</thead>
-<tbody>
-{% for r in requests %}
-<tr>
-<td>{{ r.id }}</td>
-<td>{{ r.title }}</td>
-<td>{{ r.first_name }} {{ r.last_name }}</td>
-<td>
-<span class="badge badge-{{ r.status }}">
-    {{ r.status|capitalize }}
-</span>
-</td>
-<td>
-<span class="badge badge-{{ r.visibility }}">
-    {{ r.visibility|capitalize }}
-</span>
-</td>
-<!-- ✅ FILE PREVIEW -->
-<td>
-{% if r.file_path %}
-    {% if r.file_path.endswith('.pdf') %}
-        <a href="{{ url_for('static', filename=r.file_path) }}" target="_blank">
-            📄 View PDF
-        </a>
-    {% elif r.file_path.endswith('.jpg') or r.file_path.endswith('.jpeg') or r.file_path.endswith('.png') %}
-        <a href="{{ url_for('static', filename=r.file_path) }}" target="_blank">
-            <img src="{{ url_for('static', filename=r.file_path) }}" width="80">
-        </a>
-    {% else %}
-        <a href="{{ url_for('static', filename=r.file_path) }}" target="_blank">
-            📎 Download File
-        </a>
-    {% endif %}
-{% else %}
-    —
-{% endif %}
-</td>
-<td class="actions">
-    {% if r.status == "open" %}
-    <form method="POST" action="/resolve_request/{{ r.id }}">
-        <button class="btn-resolve">Resolve</button>
-    </form>
-    {% endif %}
-    <form method="POST" action="/delete_request/{{ r.id }}">
-        <button class="btn-delete">Delete</button>
-    </form>
-</td>
-</tr>
-{% endfor %}
-</tbody>
-</table>
-</section>
-</main>
+
+    <!-- JS -->
+    <script>
+        // Toggle mobile drawer
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+        }
+
+        // Theme management
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.toggle('dark-theme');
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+            updateThemeIcons();
+        }
+
+        function updateThemeIcons() {
+            const isDark = document.documentElement.classList.contains('dark-theme');
+            document.querySelectorAll('.sun-icon').forEach(icon => icon.style.display = isDark ? 'block' : 'none');
+            document.querySelectorAll('.moon-icon').forEach(icon => icon.style.display = isDark ? 'none' : 'block');
+        }
+
+        updateThemeIcons();
+
+        // In-Memory Data for Inspector Modal
+        const requestsData = {
+            {% for r in requests %}
+                "{{ r.id }}": {
+                    id: {{ r.id }},
+                    title: `{{ r.title|escape }}`,
+                    description: `{{ r.description|escape if r.description else 'No description provided.' }}`,
+                    first_name: `{{ r.first_name|escape }}`,
+                    last_name: `{{ r.last_name|escape }}`,
+                    group_name: `{{ r.group_name|escape }}`,
+                    status: `{{ r.status }}`,
+                    visibility: `{{ r.visibility }}`,
+                    file_path: `{{ r.file_path if r.file_path else '' }}`,
+                    created_at: `{{ r.created_at }}`
+                },
+            {% endfor %}
+        };
+
+        const commentsData = [
+            {% for c in comments %}
+                {
+                    id: {{ c.id }},
+                    request_id: {{ c.request_id }},
+                    first_name: `{{ c.first_name|escape }}`,
+                    last_name: `{{ c.last_name|escape }}`,
+                    role: `{{ c.role }}`,
+                    comment: `{{ c.comment|escape }}`,
+                    created_at: `{{ c.created_at }}`
+                },
+            {% endfor %}
+        ];
+
+        // Inspector Modal Controller
+        function openDetailsModal(requestId) {
+            const r = requestsData[requestId];
+            if (!r) return;
+
+            document.getElementById('modalTitle').textContent = `Request #${r.id}: ${r.title}`;
+            document.getElementById('modalCreator').textContent = `${r.first_name} ${r.last_name} (${r.group_name})`;
+            document.getElementById('modalDate').textContent = r.created_at;
+            document.getElementById('modalDesc').textContent = r.description;
+
+            // Status Badge
+            const statusBadge = document.getElementById('modalStatusBadge');
+            statusBadge.className = `badge badge-${r.status}`;
+            statusBadge.textContent = r.status;
+
+            // Visibility Badge
+            const visibilityBadge = document.getElementById('modalVisibilityBadge');
+            visibilityBadge.className = `badge badge-${r.visibility}`;
+            visibilityBadge.textContent = r.visibility;
+
+            // Attachment Link
+            const attachmentGroup = document.getElementById('modalAttachmentGroup');
+            const attachmentContent = document.getElementById('modalAttachmentContent');
+            if (r.file_path) {
+                attachmentGroup.style.display = 'block';
+                const fileExt = r.file_path.split('.').pop().toLowerCase();
+                const isImage = ['jpg', 'jpeg', 'png'].includes(fileExt);
+                
+                if (isImage) {
+                    attachmentContent.innerHTML = `
+                        <a href="/static/${r.file_path}" target="_blank">
+                            <img src="/static/${r.file_path}" style="max-width: 100%; max-height: 180px; border-radius: var(--border-radius-md); border: 1px solid var(--border-color);" alt="Attachment Image">
+                        </a>
+                    `;
+                } else if (fileExt === 'pdf') {
+                    attachmentContent.innerHTML = `
+                        <a href="/static/${r.file_path}" target="_blank" class="attachment-badge">
+                            <svg style="width: 16px; height: 16px;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                            </svg>
+                            <span>Open PDF Document</span>
+                        </a>
+                    `;
+                } else {
+                    attachmentContent.innerHTML = `
+                        <a href="/static/${r.file_path}" target="_blank" class="attachment-badge">
+                            <svg style="width: 16px; height: 16px;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                            </svg>
+                            <span>Download Attachment</span>
+                        </a>
+                    `;
+                }
+            } else {
+                attachmentGroup.style.display = 'none';
+            }
+
+            // Load Comments
+            renderModalComments(r.id);
+
+            // Configure Comments Form Action
+            document.getElementById('modalCommentForm').setAttribute('action', `/add_comment/${r.id}`);
+
+            // Footer Actions (Resolve/Delete forms)
+            const footerActions = document.getElementById('modalFooterActions');
+            let actionsHtml = `<button class="btn-secondary" onclick="closeDetailsModal()">Close</button>`;
+            
+            if (r.status === 'open') {
+                actionsHtml += `
+                    <form method="POST" action="/resolve_request/${r.id}" style="display:inline;">
+                        <button type="submit" class="btn-submit" style="background:var(--success); box-shadow: 0 4px 12px rgba(16,185,129,0.25);">Resolve</button>
+                    </form>
+                `;
+            }
+            actionsHtml += `
+                <form method="POST" action="/delete_request/${r.id}" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this request?')">
+                    <button type="submit" class="btn-submit" style="background:var(--danger); box-shadow: 0 4px 12px rgba(239,68,68,0.25);">Delete</button>
+                </form>
+            `;
+            footerActions.innerHTML = actionsHtml;
+
+            // Show Modal Backdrop
+            document.getElementById('detailsModal').classList.add('show');
+            document.body.style.overflow = 'hidden'; // Lock background scroll
+        }
+
+        function closeDetailsModal() {
+            document.getElementById('detailsModal').classList.remove('show');
+            document.body.style.overflow = 'auto'; // Unlock background scroll
+        }
+
+        function renderModalComments(requestId) {
+            const list = document.getElementById('modalCommentsList');
+            list.innerHTML = '';
+            
+            const filtered = commentsData.filter(c => c.request_id === requestId);
+            
+            if (filtered.length === 0) {
+                list.innerHTML = `<div style="text-align: center; color: var(--text-muted); font-size: 13px; padding: 20px 0;">No comments posted yet.</div>`;
+                return;
+            }
+
+            filtered.forEach(c => {
+                const item = document.createElement('div');
+                item.className = 'comment-item';
+                
+                const roleBadge = c.role === 'admin' ? 
+                    `<span class="badge badge-admin" style="font-size: 8px; padding: 1px 4px;">Admin</span>` : 
+                    `<span class="badge badge-all" style="font-size: 8px; padding: 1px 4px;">User</span>`;
+                
+                item.innerHTML = `
+                    <div class="comment-author-meta">
+                        <span class="comment-author">${c.first_name} ${c.last_name} ${roleBadge}</span>
+                        <span class="comment-time">${c.created_at}</span>
+                    </div>
+                    <div class="comment-text">${c.comment}</div>
+                `;
+                list.appendChild(item);
+            });
+            list.scrollTop = list.scrollHeight;
+        }
+
+        // AJAX Comments on modal submission
+        document.getElementById('modalCommentForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const commentInput = document.getElementById('modalCommentInput');
+            const commentText = commentInput.value.trim();
+            if (!commentText) return;
+
+            const actionUrl = this.getAttribute('action');
+            const requestId = parseInt(actionUrl.split('/').pop());
+
+            const formData = new FormData();
+            formData.append('comment', commentText);
+
+            fetch(actionUrl, {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(res => {
+                if (!res.ok) throw new Error('Comment could not be posted.');
+                return res.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    // Update in-memory comments cache
+                    commentsData.push({
+                        id: Date.now(), // dummy temporary id
+                        request_id: requestId,
+                        first_name: data.first_name,
+                        last_name: data.last_name,
+                        role: data.role,
+                        comment: data.comment,
+                        created_at: data.created_at
+                    });
+                    
+                    // Rerender comments
+                    renderModalComments(requestId);
+                    commentInput.value = '';
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                alert('Error posting reply');
+            });
+        });
+
+        // Search & Filter system
+        const adminSearchInput = document.getElementById('searchAdminRequests');
+        const adminTableRows = document.querySelectorAll('#adminTableBody tr');
+
+        if (adminSearchInput) {
+            adminSearchInput.addEventListener('input', function() {
+                const searchVal = this.value.toLowerCase();
+                adminTableRows.forEach(row => {
+                    // Skip if the table has no rows and displays empty message
+                    if (row.cells.length < 2) return;
+                    
+                    const id = row.cells[0].textContent.toLowerCase();
+                    const title = row.cells[1].textContent.toLowerCase();
+                    const name = row.cells[2].textContent.toLowerCase();
+                    const dept = row.cells[3].textContent.toLowerCase();
+                    const status = row.cells[4].textContent.toLowerCase();
+                    const visibility = row.cells[5].textContent.toLowerCase();
+
+                    const matches = id.includes(searchVal) || title.includes(searchVal) || name.includes(searchVal) || dept.includes(searchVal) || status.includes(searchVal) || visibility.includes(searchVal);
+                    row.style.display = matches ? '' : 'none';
+                });
+            });
+        }
+
+        // Toast auto-fade out
+        setTimeout(() => {
+            const container = document.getElementById('toastContainer');
+            if (container) {
+                container.style.transition = 'opacity 1s ease';
+                container.style.opacity = '0';
+                setTimeout(() => container.remove(), 1000);
+            }
+        }, 4000);
+
+        // Chart.js render
+        document.addEventListener("DOMContentLoaded", function() {
+            // Count departments dynamically from in-memory requests cache
+            const deptCounts = { IT: 0, HR: 0, Finance: 0 };
+            
+            Object.values(requestsData).forEach(r => {
+                const grp = r.group_name.toUpperCase();
+                if (deptCounts[grp] !== undefined) {
+                    deptCounts[grp]++;
+                } else {
+                    // Optional handle other departments
+                    deptCounts[grp] = 1;
+                }
+            });
+
+            const ctx = document.getElementById('deptChart').getContext('2d');
+            
+            // Extract colors from CSS variables or define fallback styles matching theme
+            const isDark = document.documentElement.classList.contains('dark-theme');
+            const gridColor = isDark ? '#1e293b' : '#e2e8f0';
+            const textColor = isDark ? '#cbd5e1' : '#475569';
+
+            const deptChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['IT', 'HR', 'Finance'],
+                    datasets: [{
+                        label: 'Requests Count',
+                        data: [deptCounts.IT, deptCounts.HR, deptCounts.Finance],
+                        backgroundColor: [
+                            'rgba(37, 99, 235, 0.75)',  // primary blue
+                            'rgba(245, 158, 11, 0.75)',  // amber warning
+                            'rgba(139, 92, 246, 0.75)'   // purple accent
+                        ],
+                        borderColor: isDark ? '#131b2e' : '#ffffff',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: textColor,
+                                font: {
+                                    family: 'Inter',
+                                    size: 12,
+                                    weight: '500'
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
 </body>
 </html>
