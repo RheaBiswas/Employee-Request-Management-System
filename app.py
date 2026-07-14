@@ -1,13 +1,25 @@
-from flask import Flask, render_template, request, redirect, session, flash, g
+from flask import Flask, render_template, request, redirect, session, flash, g, send_from_directory
 import sqlite3
 from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
-import os, uuid
+import os, uuid, shutil
+
 # APP CONFIG
 app = Flask(__name__)
 app.secret_key = "supersecretkey"
+
 DATABASE = "LoginData.db"
-UPLOAD_FOLDER = "static/uploads"
+# Vercel compatibility: copy database to writable /tmp directory
+if os.environ.get("VERCEL"):
+    DATABASE_TMP = "/tmp/LoginData.db"
+    if not os.path.exists(DATABASE_TMP):
+        try:
+            shutil.copyfile("LoginData.db", DATABASE_TMP)
+        except Exception as e:
+            print(f"Error copying DB to /tmp: {e}")
+    DATABASE = DATABASE_TMP
+
+UPLOAD_FOLDER = "/tmp/uploads" if os.environ.get("VERCEL") else "static/uploads"
 ALLOWED_EXTENSIONS = {"pdf", "png", "jpg", "jpeg", "docx"}
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 # DATABASE CONNECTION
@@ -148,7 +160,7 @@ def create_request():
         filename = secure_filename(file.filename)
         unique_name = f"{uuid.uuid4()}_{filename}"
         file_path = f"uploads/{unique_name}"
-        file.save(os.path.join("static", file_path))
+        file.save(os.path.join(UPLOAD_FOLDER, unique_name))
     db = get_db()
     db.execute("""
         INSERT INTO requests
@@ -257,6 +269,10 @@ def delete_request(request_id):
 def logout():
     session.clear()
     return redirect("/")
+# SERVE UPLOADS (Vercel Support)
+@app.route("/static/uploads/<path:filename>")
+def serve_uploads(filename):
+    return send_from_directory(UPLOAD_FOLDER, filename)
 # RUN APP
 if __name__ == "__main__":
     app.run(debug=True)
